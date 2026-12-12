@@ -8,7 +8,7 @@ import { H2G2_DIR, REPO_PLACES, locate, splitNotebookPath } from '../lib/paths.m
 import { listFolders, createFolder, deleteFolder, renameFolder, moveToFolder, MAX_FOLDER_DEPTH } from '../lib/folders.mjs';
 import { movePlace, syncNotebook, repoStatus, placeNotices, DEFAULT_MESSAGES } from '../lib/places.mjs';
 import { agentCommitMessage } from './commit-message.mjs';
-import { AcpConnection } from './acp-client.mjs';
+import { INIT_TIMEOUT_MS, newSession, startAgent } from './acp-client.mjs';
 import { SessionManager } from './sessions.mjs';
 import { MODES } from './prompts.mjs';
 import { listAgents, getAgent, checkAgent, loadSettings, saveSettings, PERMISSION_MODES } from './settings.mjs';
@@ -223,12 +223,12 @@ async function api(req, res, parts) {
 async function testAgent(id) {
   const agent = await getAgent(id);
   const started = Date.now();
-  const conn = new AcpConnection({ command: agent.command, args: agent.args, cwd: ROOT, env: agent.env });
+  const conn = startAgent(agent, { cwd: ROOT });
   try {
-    const init = await conn.initialize();
+    const init = await conn.initialize({ timeoutMs: INIT_TIMEOUT_MS });
     let session = null;
     let sessionError = null;
-    try { session = await conn.newSession(ROOT); } catch (err) { sessionError = err.message; }
+    try { session = await newSession(conn, ROOT); } catch (err) { sessionError = err.message; }
     return {
       ok: !!session, ms: Date.now() - started, protocolVersion: init?.protocolVersion, agentInfo: init?.agentInfo || null,
       authMethods: (init?.authMethods || []).map((a) => a.name || a.id), sessionError,
@@ -237,7 +237,7 @@ async function testAgent(id) {
   } catch (err) {
     return { ok: false, ms: Date.now() - started, error: err.message };
   } finally {
-    conn.kill();
+    conn.close();
   }
 }
 

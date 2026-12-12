@@ -4,7 +4,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
-import { AcpConnection, AcpError, PROTOCOL_VERSION } from './acp-client.mjs';
+import { AcpError, handshake, newSession, startAgent, textOf } from './acp-client.mjs';
 import { buildPrompt, MODES } from './prompts.mjs';
 import { ROOT, notebookDir, validateNotebook } from '../lib/notebook.mjs';
 import { getAgent, loadSettings } from './settings.mjs';
@@ -17,7 +17,6 @@ const within = (file, dir) => {
   const rel = path.relative(dir, file);
   return rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel));
 };
-const textOf = (content) => (content && content.type === 'text' ? content.text : '');
 const clip = (s, n = 2000) => (s && s.length > n ? `${s.slice(0, n)}…` : s);
 
 function summarizeToolContent(content) {
@@ -123,10 +122,10 @@ export class SessionManager {
       job.sessionKey = sess.key;
       const prompt = await buildPrompt(notebook, job, { warm: sess.turns > 0 });
       if (job.cancelled) throw new AcpError('Cancelled', 'cancelled');
-      const res = await sess.conn.prompt(sess.sessionId, prompt);
+      const stopReason = await sess.conn.prompt(sess.sessionId, prompt);
       sess.turns++;
       sess.lastUsed = Date.now();
-      this.emit(notebook, 'job_done', { jobId: job.id, stopReason: res?.stopReason || 'end_turn' });
+      this.emit(notebook, 'job_done', { jobId: job.id, stopReason: stopReason || 'end_turn' });
       if (MODES[job.mode].writes && !MODES[job.mode].framework) {
         const v = await validateNotebook(notebook);
         if (v.errors.length || v.warnings.length) this.emit(notebook, 'validation', { jobId: job.id, ...v });
@@ -160,7 +159,7 @@ export class SessionManager {
   /** Cancel everything and drop the notebook's agent sessions (next ask starts fresh context). */
   reset(notebook) {
     this.cancel(notebook);
-    for (const [key, s] of this.sessions) if (s.notebook === notebook) { s.conn.kill(); this.sessions.delete(key); }
+    for (const [key, s] of this.sessions) if (s.notebook === notebook) { s.conn.close(); this.sessions.delete(key); }
     this.emit(notebook, 'session_reset', {});
   }
 
@@ -194,7 +193,7 @@ export class SessionManager {
   async #session(notebook, job) {
     const key = `${notebook}|${job.agentId}`;
     const existing = this.sessions.get(key);
-    if (existing && !existing.conn.closed) return existing.ready;
+    if (existing && !existing.conn.exited) return existing.ready;
 
     const agent = await getAgent(job.agentId);
     const cwd = ROOT;
@@ -205,21 +204,19 @@ export class SessionManager {
     const current = () => ch.running;
 
     this.emit(notebook, 'status', { jobId: job.id, text: `Starting ${agent.name} (${[agent.command, ...(agent.args || [])].join(' ')})…` });
-    sess.conn = new AcpConnection({
-      command: agent.command, args: agent.args, cwd, env: agent.env,
-      handlers: {
-        'session/request_permission': (params) => this.#permission(notebook, current(), params),
-        'fs/read_text_file': async ({ path: file, line, limit }) => {
+    sess.conn = startAgent(agent, {
+      cwd,
+      onPermission: async (params) => {
+        const { outcome } = await this.#permission(notebook, current(), params);
+        return outcome.outcome === 'selected' ? outcome.optionId : null;
+      },
+      fs: {
+        // The framework applies the request's line / limit to what this returns.
+        readTextFile: async ({ path: file }) => {
           if (!path.isAbsolute(file) || !within(path.resolve(file), ROOT)) throw new Error(`Read outside the repository is not allowed: ${file}`);
-          let content = await fs.readFile(file, 'utf8');
-          if (line || limit) {
-            const lines = content.split('\n');
-            const start = Math.max(0, (line || 1) - 1);
-            content = lines.slice(start, limit ? start + limit : undefined).join('\n');
-          }
-          return { content };
+          return fs.readFile(file, 'utf8');
         },
-        'fs/write_text_file': async ({ path: file, content }) => {
+        writeTextFile: async ({ path: file, content }) => {
           const job = current();
           if (job && !MODES[job.mode].writes) throw new Error('This request is answer-only; file changes are not allowed');
           const root = writeRoot(job);
@@ -227,12 +224,11 @@ export class SessionManager {
           await fs.mkdir(path.dirname(file), { recursive: true });
           await fs.writeFile(file, content);
           this.emit(notebook, 'file_written', { jobId: job?.id, path: path.relative(ROOT, file) });
-          return null;
         },
       },
     });
-    sess.conn.on('notification', (method, params) => {
-      if (method !== 'session/update' || params?.sessionId !== sess.sessionId) return;
+    sess.conn.on('update', (params) => {
+      if (params?.sessionId !== sess.sessionId) return;
       sess.lastUsed = Date.now();
       this.#onUpdate(notebook, current()?.id, params.update || {});
     });
@@ -245,15 +241,12 @@ export class SessionManager {
     this.sessions.set(key, sess);
     sess.ready = (async () => {
       try {
-        const init = await sess.conn.initialize();
-        if (init?.protocolVersion !== PROTOCOL_VERSION) {
-          throw new Error(`${agent.name} speaks ACP protocol v${init?.protocolVersion}; h2g2 supports v${PROTOCOL_VERSION}`);
-        }
+        const init = await handshake(sess.conn, agent.name);
         sess.agentInfo = init.agentInfo || null;
         sess.authMethods = init.authMethods || [];
         let res;
         try {
-          res = await sess.conn.newSession(cwd);
+          res = await newSession(sess.conn, cwd);
         } catch (err) {
           if (err.code === -32000 || /auth/i.test(err.message)) {
             throw new Error(`${agent.name} needs authentication. ${agent.loginHint ? `Run \`${agent.loginHint}\` in a terminal, then retry.` : ''} (${err.message})`);
@@ -264,7 +257,7 @@ export class SessionManager {
         this.emit(notebook, 'session_ready', { jobId: job.id, agentId: agent.id, sessionId: res.sessionId, agentInfo: sess.agentInfo });
         return sess;
       } catch (err) {
-        sess.conn.kill();
+        sess.conn.close();
         this.sessions.delete(key);
         throw err;
       }
@@ -322,7 +315,7 @@ export class SessionManager {
       const ch = this.channels.get(s.notebook);
       const busy = ch?.running?.sessionKey === key;
       if (!busy && now - s.lastUsed > IDLE_MS) {
-        s.conn.kill();
+        s.conn.close();
         this.sessions.delete(key);
       }
     }
@@ -330,7 +323,7 @@ export class SessionManager {
 
   shutdown() {
     clearInterval(this.reaper);
-    for (const s of this.sessions.values()) s.conn.kill();
+    for (const s of this.sessions.values()) s.conn.close();
     this.sessions.clear();
   }
 }

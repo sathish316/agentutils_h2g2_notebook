@@ -1,6 +1,6 @@
 // Commit messages for sync: ask the configured ACP agent for a short message from the notebook's diff.
 // Never blocks a sync: no agent, an agent error or a timeout all return null (the caller uses the default message).
-import { AcpConnection, PROTOCOL_VERSION } from './acp-client.mjs';
+import { handshake, newSession, startAgent, textOf } from './acp-client.mjs';
 import { getAgent, loadSettings } from './settings.mjs';
 import { ROOT } from '../lib/paths.mjs';
 
@@ -24,32 +24,24 @@ export async function agentCommitMessage({ diff, name }, { timeoutMs = TIMEOUT_M
   const { commitAgent } = await loadSettings();
   if (!commitAgent) return null;
   const agent = await getAgent(commitAgent);
-  const deny = async () => { throw new Error('Not allowed while writing a commit message'); };
-  const conn = new AcpConnection({
-    command: agent.command, args: agent.args, cwd: ROOT, env: agent.env,
-    handlers: {
-      'session/request_permission': async () => ({ outcome: { outcome: 'cancelled' } }),
-      'fs/read_text_file': deny, 'fs/write_text_file': deny,
-    },
-  });
+  // No file access and every permission request cancelled: the agent only gets to answer.
+  const conn = startAgent(agent, { cwd: ROOT, onPermission: async () => null });
   let text = '';
   let sessionId = null;
-  conn.on('notification', (method, params) => {
-    const u = params?.update;
-    if (method === 'session/update' && params?.sessionId === sessionId && u?.sessionUpdate === 'agent_message_chunk' && u.content?.type === 'text') text += u.content.text;
+  conn.on('update', (params) => {
+    if (params?.sessionId === sessionId && params.update?.sessionUpdate === 'agent_message_chunk') text += textOf(params.update.content);
   });
   let timer;
   const deadline = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('commit message agent timed out')), timeoutMs); });
   try {
     await Promise.race([deadline, (async () => {
-      const init = await conn.initialize();
-      if (init?.protocolVersion !== PROTOCOL_VERSION) throw new Error('unsupported ACP protocol version');
-      sessionId = (await conn.newSession(ROOT)).sessionId;
+      await handshake(conn, agent.name);
+      sessionId = (await newSession(conn, ROOT)).sessionId;
       await conn.prompt(sessionId, promptFor({ name, diff }));
     })()]);
     return cleanMessage(text) || null;
   } finally {
     clearTimeout(timer);
-    conn.kill();
+    conn.close();
   }
 }

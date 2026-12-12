@@ -5,7 +5,7 @@
   "description": "Hitchhiker's Guide to the Galaxy: dynamic, agent-built learning notebooks",
   "type": "module",
   "engines": {
-    "node": ">=20"
+    "node": ">=24.2"
   },
   "bin": {
     "h2g2": "framework/cli.mjs"

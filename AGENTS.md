@@ -5,7 +5,8 @@ H2G2 (Hitchhiker's Guide to the Galaxy) builds **dynamic notebooks**: structured
 ## Using the framework
 
 ```bash
-npm install            # once
+git submodule update --init   # once: the AgentApps framework v2 (agentapps_framework/)
+npm install            # once (Node 24.2+)
 npm start              # http://127.0.0.1:4242  (PORT/HOST env vars to change)
 ```
 
@@ -59,4 +60,4 @@ One request = one change: a single new chapter, a single topic, or one edit. Nev
 
 ## Changing the framework
 
-Viewer: `framework/viewer/` (no build step, ES modules; new primitives in `js/primitives/`, registered in `primitives/index.js`). Server: `framework/server/` (ACP client, session manager). Prompts: `framework/prompts/`. Document any new primitive in `framework/FORMAT.md`. Run `npm test` after lib/server changes.
+Viewer: `framework/viewer/` (no build step, ES modules; new primitives in `js/primitives/`, registered in `primitives/index.js`). Server: `framework/server/` (session manager; `acp-client.mjs` starts agents with the AgentApps framework v2's `AcpClient` from the `agentapps_framework/` submodule, which tracks its `develop` branch; protocol fixes belong there). Prompts: `framework/prompts/`. Document any new primitive in `framework/FORMAT.md`. Run `npm test` after lib/server changes.
