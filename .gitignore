@@ -5,3 +5,4 @@ node_modules/
 # Notebooks are personal; only the Temporal notebook is committed as a sample.
 notebooks/*
 !notebooks/Temporal/
+.dummy/

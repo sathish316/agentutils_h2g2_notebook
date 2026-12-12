@@ -1,0 +1,9 @@
+{
+  "chapters": [
+    {
+      "id": "starter",
+      "title": "Keeping a starter alive",
+      "file": "chapters/starter.md"
+    }
+  ]
+}

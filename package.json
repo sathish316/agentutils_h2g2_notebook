@@ -14,7 +14,8 @@
     "start": "node framework/server/index.mjs",
     "dev": "node --watch-path=framework/server --watch-path=framework/lib framework/server/index.mjs",
     "h2g2": "node framework/cli.mjs",
-    "test": "node --test \"framework/test/**/*.test.mjs\""
+    "test": "node --test \"framework/test/**/*.test.mjs\"",
+    "dummy": "scripts/dummy.sh"
   },
   "dependencies": {
     "dompurify": "^3.4.16",

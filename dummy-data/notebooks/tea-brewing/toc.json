@@ -1,0 +1,28 @@
+{
+  "chapters": [
+    {
+      "id": "tea-basics",
+      "title": "Tea basics: leaves, water and time",
+      "file": "chapters/tea-basics.md",
+      "summary": "The three variables that decide how a cup tastes"
+    },
+    {
+      "id": "water-temperature",
+      "title": "Water temperature",
+      "summary": "Why green and black teas want different water",
+      "status": "planned"
+    },
+    {
+      "id": "steeping-time",
+      "title": "Steeping time and bitterness",
+      "summary": "How long to steep, and what over-steeping does",
+      "status": "planned"
+    },
+    {
+      "id": "gongfu-style",
+      "title": "Gongfu-style brewing",
+      "summary": "Many short infusions in a small pot",
+      "status": "planned"
+    }
+  ]
+}

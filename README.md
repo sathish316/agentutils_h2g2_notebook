@@ -23,3 +23,20 @@ The agent that generates the first chapter and ACP agent that generates subseque
 3. Teamwork graph CLI for org specific topics
 
 If the agent is unsure whether the topic is general or org specific, it can ask the user. The primary agent is responsible for passing this general or org specific metadata to the ACP agent for subsequent chapters.
+
+# Test locally with dummy data
+
+```bash
+npm install
+npm run dummy          # http://127.0.0.1:14242  (scripts/dummy.sh; PORT to change)
+scripts/dummy.sh reset # start over from dummy-data/ next time
+```
+
+This serves fake notebooks from `dummy-data/notebooks` (copied to `.dummy/notebooks`, gitignored): **Brewing tea**
+(one written chapter, three planned, tags, references), **Sourdough starter** in the *Hobbies* folder, and an archived
+**Kitchen chemistry**. Settings go to `.dummy/h2g2/settings.json`, so your real `notebooks/` and `.h2g2/` are untouched.
+
+The default agent is **Dummy (offline)**, the AgentApps framework's scripted ACP agent: no network or sign-in. On the
+*Tea basics* chapter, **Just answer** gets a canned reply and **Add topic** really edits the chapter (adds *Choosing a
+teapot*), so the agent drawer, file writes and live reload can be checked end to end. Its replies are in
+`dummy-data/dummy-agent.json`. `npm test` also validates the dummy notebooks.

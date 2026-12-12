@@ -1,0 +1,31 @@
+{
+  "$comment": "Replies of the offline dummy agent in dummy runs (scripts/dummy.sh). Rules are matched against the whole prompt h2g2 sends; the first match wins. Paths are relative to the repo root (the agent's cwd).",
+  "rules": [
+    {
+      "match": "Name: tea-brewing[\\s\\S]*Add one `## ` topic",
+      "thought": "Reading the chapter and adding one topic",
+      "tool": "Edit chapters/tea-basics.md",
+      "write": {
+        "path": ".dummy/notebooks/tea-brewing/chapters/tea-basics.md",
+        "content": "# Tea basics: leaves, water and time\n\n> [!NOTE]\n> This is a **dummy notebook** for testing H2G2 locally. The facts are simplified and the references point to example.com.\n\nA cup of tea is decided by three things you control: how much leaf you use, how hot the water is, and how long the leaves steep [@dummy-tea-guide]. Change one and the cup changes.\n\n## The three variables\n\n| Variable | Too little | Too much |\n|---|---|---|\n| Leaf | Thin, watery | Heavy, astringent |\n| Water temperature | Flat, under-extracted | Bitter (for delicate teas) |\n| Time | Weak | Bitter and drying |\n\n```mermaid title=\"What goes into the cup\"\nflowchart LR\n  L[Leaf amount] --> C((Cup))\n  W[Water temperature] --> C\n  T[Steeping time] --> C\n```\n\n## A starting recipe\n\nA simple starting point is 2 g of leaf per 200 ml of water, then adjust by taste [@dummy-steeping-chart].\n\n```python run title=\"Scale the recipe\"\ngrams_per_ml = 2 / 200\nfor ml in (150, 200, 300, 500):\n    print(f\"{ml} ml -> {ml * grams_per_ml:.1f} g of leaf\")\n```\n\n> [!EXERCISE] Try it\n> Brew the same tea twice, changing only the steeping time. Note which cup you prefer.\n\n## Choosing a teapot\n\nA small pot (300 ml or less) makes it easy to pour every drop out at the end of the steep, so the leaves stop brewing [@dummy-tea-guide].\n\n## Key takeaways\n\n- Leaf, water temperature and time decide the cup.\n- Change one variable at a time when you adjust a recipe.\n"
+      },
+      "reply": "Added the topic **Choosing a teapot** to *Tea basics* (chapter `tea-basics`), citing the dummy tea guide."
+    },
+    {
+      "match": "Answer directly in your reply",
+      "thought": "Answering from the chapter",
+      "reply": "Dummy answer: green teas usually want cooler water than black teas.\n\nIf you want this in the notebook, ask for the planned chapter *Water temperature*."
+    },
+    {
+      "match": "write that one by promoting",
+      "reply": "The dummy agent doesn't write new chapters. Try **Add topic** or **Just answer** on the *Tea basics* chapter."
+    },
+    {
+      "match": "following up",
+      "reply": "Dummy follow-up: nothing changed. Ask another question, or use **Add topic** on *Tea basics* to see a file edit."
+    },
+    {
+      "reply": "Dummy agent here. This request type has no scripted reply."
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "categories": [
+    {
+      "id": "guides",
+      "title": "Guides",
+      "items": [
+        {
+          "id": "dummy-tea-guide",
+          "title": "Dummy tea guide",
+          "url": "https://example.com/dummy-tea-guide",
+          "source": "web",
+          "chapters": [
+            "tea-basics"
+          ],
+          "accessed": "2026-12-12"
+        },
+        {
+          "id": "dummy-steeping-chart",
+          "title": "Dummy steeping chart",
+          "url": "https://example.com/dummy-steeping-chart",
+          "source": "web",
+          "chapters": [
+            "tea-basics"
+          ],
+          "accessed": "2026-12-12"
+        }
+      ]
+    }
+  ]
+}
