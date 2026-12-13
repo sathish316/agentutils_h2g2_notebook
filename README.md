@@ -37,11 +37,11 @@ framework/bundled_apps/launchpad/scripts/launchpad.sh start    # in agentapps_fi
 agentapps_framework/bundled_apps/launchpad/scripts/launchpad.sh status   # from here
 ```
 
-`launchpad.yml` in this repo says where H2G2 shows up (name, category, icon).
+`app.yml` in this repo says where H2G2 shows up (name, category, icon).
 When `npm start` has the server listening, it registers itself with its port and
 pid, so the card shows it running, Open goes to the notebooks and Stop ends the
 server; Start runs `npm start`. When Launchpad is not running the server prints a
-warning and keeps going, and H2G2 shows up when Launchpad starts. `npm run dummy`
+warning and keeps going, and H2G2 shows up when Launchpad starts, as running if the server still is. `npm run dummy`
 registers its own card, "H2G2 (dummy)". `LAUNCHPAD_REGISTER=0` skips it.
 Details in `agentapps_framework/bundled_apps/launchpad/README.md`.
 
