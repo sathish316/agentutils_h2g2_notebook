@@ -42,7 +42,7 @@ When `npm start` has the server listening, it registers itself with its port and
 pid, so the card shows it running, Open goes to the notebooks and Stop ends the
 server; Start runs `npm start`. When Launchpad is not running the server prints a
 warning and keeps going, and H2G2 shows up when Launchpad starts, as running if the server still is. `npm run dummy`
-registers its own card, "H2G2 (dummy)". `LAUNCHPAD_REGISTER=0` skips it.
+registers its own card, "H2G2 (dummy)". `LAUNCHPAD_REGISTER=0` skips it. To register without starting the server, run `agentapps_framework/register.sh .` from the repo root.
 Details in `agentapps_framework/bundled_apps/launchpad/README.md`.
 
 # Test locally with dummy data
