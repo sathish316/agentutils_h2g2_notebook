@@ -27,4 +27,6 @@ fs.writeFileSync(file, JSON.stringify(s, null, 2) + "\n");
 ' "$D/h2g2/settings.json" "$(command -v node)" "$ROOT/agentapps_framework/acp_framework/ts/dummy/dummy-agent.ts" "$ROOT/dummy-data/dummy-agent.json"
 
 export H2G2_NOTEBOOKS_DIR="$D/notebooks" H2G2_DIR="$D/h2g2" PORT="${PORT:-14242}"
+# Its own Launchpad card, "H2G2 (dummy)", whose Start runs this script again.
+export LAUNCHPAD_ID_SUFFIX=-dummy LAUNCHPAD_NAME_SUFFIX=" (dummy)" LAUNCHPAD_START=scripts/dummy.sh
 exec node "$ROOT/framework/server/index.mjs"

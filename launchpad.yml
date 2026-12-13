@@ -1,0 +1,13 @@
+# How H2G2 shows up in the shared Launchpad (agentapps_framework/bundled_apps/launchpad).
+# The server registers itself when it starts; see README "Launchpad".
+id: h2g2
+name: H2G2
+description: Hitchhiker's Guide to the Galaxy. Agent-built learning notebooks.
+category: learning
+categories: [learning, assistant]
+icon: 🌌
+order: 20
+kind: web
+url: http://localhost:{port}/
+port: 4242
+health: /

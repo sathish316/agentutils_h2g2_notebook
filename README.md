@@ -24,6 +24,27 @@ The agent that generates the first chapter and ACP agent that generates subseque
 
 If the agent is unsure whether the topic is general or org specific, it can ask the user. The primary agent is responsible for passing this general or org specific metadata to the ACP agent for subsequent chapters.
 
+# Launchpad
+
+H2G2 shows up as a card in the shared AgentApps Launchpad, the one home page for
+apps from every repo that embeds the AgentApps framework v2 (agentapps_finance,
+agentapps_personal, app-donelist, Instinctual, ...). One Launchpad runs per user,
+at http://127.0.0.1:2777. Start it from a repo that has the framework's server
+packages installed (any of the AgentApps repos after `npm install`):
+
+```bash
+framework/bundled_apps/launchpad/scripts/launchpad.sh start    # in agentapps_finance, app-donelist, ...
+agentapps_framework/bundled_apps/launchpad/scripts/launchpad.sh status   # from here
+```
+
+`launchpad.yml` in this repo says where H2G2 shows up (name, category, icon).
+When `npm start` has the server listening, it registers itself with its port and
+pid, so the card shows it running, Open goes to the notebooks and Stop ends the
+server; Start runs `npm start`. When Launchpad is not running the server prints a
+warning and keeps going, and H2G2 shows up when Launchpad starts. `npm run dummy`
+registers its own card, "H2G2 (dummy)". `LAUNCHPAD_REGISTER=0` skips it.
+Details in `agentapps_framework/bundled_apps/launchpad/README.md`.
+
 # Test locally with dummy data
 
 ```bash

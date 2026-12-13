@@ -270,5 +270,17 @@ const server = http.createServer(async (req, res) => {
 });
 
 watch();
-server.listen(PORT, HOST, () => console.log(`H2G2 running at http://${HOST}:${PORT}/`));
+server.listen(PORT, HOST, () => {
+  console.log(`H2G2 running at http://${HOST}:${PORT}/`);
+  registerWithLaunchpad();
+});
+
+// Shows H2G2 in the shared Launchpad (agentapps_framework/bundled_apps/launchpad).
+// Registers this server's pid and port; only warns when Launchpad is not running.
+async function registerWithLaunchpad() {
+  const helper = path.join(ROOT, 'agentapps_framework/bundled_apps/launchpad/scripts/register-self.mjs');
+  if (!fs.existsSync(helper)) return;
+  const { registerWithLaunchpad: register } = await import(helper);
+  await register({ spec: path.join(ROOT, 'launchpad.yml'), workspace: ROOT, port: PORT, start: process.env.LAUNCHPAD_START || 'npm start' });
+}
 for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => { sessions.shutdown(); process.exit(0); });

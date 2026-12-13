@@ -27,7 +27,7 @@ async function call(method, url, body) {
 
 before(async () => {
   server = spawn(process.execPath, [SERVER], {
-    env: { ...process.env, PORT: String(port), HOST: '127.0.0.1', H2G2_DIR: path.join(tmp, 'h2g2'), H2G2_NOTEBOOKS_DIR: path.join(tmp, 'notebooks'), GIT_CONFIG_GLOBAL: gitconfig, GIT_CONFIG_NOSYSTEM: '1' },
+    env: { ...process.env, PORT: String(port), LAUNCHPAD_REGISTER: '0', HOST: '127.0.0.1', H2G2_DIR: path.join(tmp, 'h2g2'), H2G2_NOTEBOOKS_DIR: path.join(tmp, 'notebooks'), GIT_CONFIG_GLOBAL: gitconfig, GIT_CONFIG_NOSYSTEM: '1' },
     stdio: 'ignore',
   });
   await fs.mkdir(path.join(tmp, 'notebooks'), { recursive: true });
