@@ -30,7 +30,7 @@ node framework/cli.mjs validate <nb>        # run after every change; fix all er
 node framework/cli.mjs toc <nb>
 ```
 
-Reference categories: reuse existing ones; typical set is `Official docs`, `Articles & blogs`, `Talks & videos`, `Code & examples`, `Internal (Confluence)`, `Internal (Jira/Bitbucket)`, `People & teams`.
+Reference categories: reuse existing ones; typical set is `Official docs`, `Articles & blogs`, `Talks & videos`, `Books`, `Code & examples`, `Internal (Confluence)`, `Internal (Jira/Bitbucket)`, `People & teams`.
 
 ## Primitives
 

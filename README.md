@@ -45,6 +45,32 @@ warning and keeps going, and H2G2 shows up when Launchpad starts, as running if 
 registers its own card, "H2G2 (dummy)". `LAUNCHPAD_REGISTER=0` skips it. To register without starting the server, run `agentapps_framework/register.sh .` from the repo root.
 Details in `agentapps_framework/bundled_apps/launchpad/README.md`.
 
+# Lessons from a free book open in Cmux
+
+Open a free book in a [Cmux](https://cmux.com) browser tab, and H2G2 turns the page you are on into a lesson: one chapter
+in your notebook, in the agent's own words, with small examples, questions to check yourself, and credit to the book.
+
+```bash
+npm run cmux                                       # in a terminal inside Cmux: H2G2 plus its notebooks in a browser beside it
+npm run cmux -- https://lean-lang.org/theorem_proving_in_lean4/   # and this book next to them
+```
+
+1. Open the chapter you want in a Cmux browser. **Free books to start with** in the dialog opens one of the Lean books.
+2. Press **Lesson from a free book** in the library (or the book icon in a notebook) and pick the tab.
+3. Choose the notebook, say what to focus on if you like, pick the agent, and press **Write the lesson**.
+
+The list in `framework/free-books.json` starts with four books about the Lean language: *Functional Programming in Lean*,
+*Theorem Proving in Lean 4*, *Mathematics in Lean* and *Metaprogramming in Lean 4*. Add your own there; any other free
+book works too when its tab is open.
+
+- **Free means free to read without an account.** H2G2 asks for the same address without your sign-in and compares it with
+  what the tab shows. If most of the text is missing there, it stops. Pages on this machine or a private network are refused.
+- **The page is not saved.** Its text goes to the agent you picked and nowhere else; the notebook keeps the lesson and a
+  link to the page under *Books*. The agent is told the licence, and to reuse examples only when it allows that.
+- Books that need JavaScript to show their text, and PDFs, can't be checked this way and are refused.
+- Cmux only answers programs started in its own terminals, so with a plain `npm start` elsewhere the dialog says so.
+- Lean code in a lesson is shown, not run: H2G2 runs Python, SQL and JavaScript in the page.
+
 # Test locally with dummy data
 
 ```bash
@@ -61,3 +87,7 @@ The default agent is **Dummy (offline)**, the AgentApps framework's scripted ACP
 *Tea basics* chapter, **Just answer** gets a canned reply and **Add topic** really edits the chapter (adds *Choosing a
 teapot*), so the agent drawer, file writes and live reload can be checked end to end. Its replies are in
 `dummy-data/dummy-agent.json`. `npm test` also validates the dummy notebooks.
+
+**Lesson from a free book** works there without Cmux: a stand-in (`dummy-data/cmux/`) shows three made-up tabs. *Counting
+Cups* is sent to the agent, *Members' corner* is refused because it needs an account, and *Still loading* has no text yet.
+The dummy agent only says that the page arrived; pick a real agent to get a lesson.

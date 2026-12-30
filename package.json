@@ -12,6 +12,7 @@
   },
   "scripts": {
     "start": "node framework/server/index.mjs",
+    "cmux": "scripts/cmux.sh",
     "dev": "node --watch-path=framework/server --watch-path=framework/lib framework/server/index.mjs",
     "h2g2": "node framework/cli.mjs",
     "test": "node --test \"framework/test/**/*.test.mjs\"",

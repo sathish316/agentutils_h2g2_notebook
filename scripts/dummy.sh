@@ -26,6 +26,8 @@ s.agents = { ...s.agents, dummy: { name: "Dummy (offline)", command: node, args:
 fs.writeFileSync(file, JSON.stringify(s, null, 2) + "\n");
 ' "$D/h2g2/settings.json" "$(command -v node)" "$ROOT/agentapps_framework/acp_framework/ts/dummy/dummy-agent.ts" "$ROOT/dummy-data/dummy-agent.json"
 
+# A fake `cmux` with a made-up free book open, so "Lesson from a free book" can be tried anywhere.
+export H2G2_CMUX="$ROOT/dummy-data/cmux/fake-cmux.mjs" FAKE_CMUX_BASE="http://127.0.0.1:${PORT:-14242}" H2G2_LOCAL_BOOKS=1
 export H2G2_NOTEBOOKS_DIR="$D/notebooks" H2G2_DIR="$D/h2g2" PORT="${PORT:-14242}"
 # Its own Launchpad card, "H2G2 (dummy)", whose Start runs this script again.
 export LAUNCHPAD_ID_SUFFIX=-dummy LAUNCHPAD_NAME_SUFFIX=" (dummy)" LAUNCHPAD_START=scripts/dummy.sh

@@ -8,6 +8,7 @@ import { slugify } from './shared/slug.js';
 import { turn, onSwipe } from './pageflip.js';
 import { createComposer, openFloatingComposer } from './ask.js';
 import { Activity } from './activity.js';
+import { freeBookDialog } from './free-book.js';
 
 const NAME = decodeURIComponent(location.pathname.split('/')[2] || '');
 const BASE = new URL(`/notebooks/${encodeURIComponent(NAME)}/`, location.origin);
@@ -75,7 +76,9 @@ function toolbar() {
     h('a', { class: 'tbtn', href: '/', title: 'Library', html: icon('shelf') }),
     h('span', { class: 'title' }, S.nb.meta.title),
     h('span', { class: 'spacer' }),
-    paperSeg, sketchBtn, themeBtn, S.agentBtn,
+    paperSeg, sketchBtn, themeBtn,
+    h('button', { class: 'tbtn', title: 'Lesson from a free book that is open in Cmux', onclick: () => freeBookDialog({ notebook: NAME, onSent: () => S.activity.open() }).catch((err) => toast(err.message)), html: icon('book') }),
+    S.agentBtn,
     h('a', { class: 'tbtn', href: '/settings', title: 'Settings', html: icon('gear') }));
 }
 

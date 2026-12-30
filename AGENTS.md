@@ -8,11 +8,13 @@ H2G2 (Hitchhiker's Guide to the Galaxy) builds **dynamic notebooks**: structured
 git submodule update --init   # once: the AgentApps framework v2 (agentapps_framework/)
 npm install            # once (Node 24.2+)
 npm start              # http://127.0.0.1:4242  (PORT/HOST env vars to change)
+npm run cmux           # the same inside a Cmux terminal, with the notebooks in a Cmux browser beside it
 npm run dummy          # same on fake notebooks + an offline dummy agent, port 14242 (README: "Test locally with dummy data")
 ```
 
 - **Library** `/` — notebooks as covers; "New notebook" creates one from the browser. Hover a cover to archive it (sets `"archived": true` in `notebook.json`); archived notebooks move to the **Archived** tab, where they can be restored. **New folder** makes a folder (one level deep). A folder is one thing across places: it holds Local, Saved and Shared notebooks alike (its directory appears in a place when one of that place's notebooks goes in). Click a folder to browse its notebooks (hover a folder for a pencil to rename it everywhere it exists), and move a notebook into one from the cover's gear dialog (a notebook keeps its folder when moved between places). The **+** under a cover opens a tag picker (create a tag, or search existing ones); tags show as `#tag` and the **Tags** filter above the shelf shows notebooks with any selected tag (none selected = all).
 - **Notebook** `/notebooks/<name>/` — paper pages with page turns, outline, read/unread checkboxes, and a sticky-note composer on every page (plus a ✎ per topic) to ask the ACP agent for: *new chapter · add topic · change this chapter · just answer · change the framework*. Agent progress streams into the **Agent** drawer, which has a follow-up chat box: it continues the same agent session (context kept for 2 h idle), and the agent either answers or edits the chapter (mode `followup`). Pages live-reload when files change.
+- **Lesson from a free book** (library toolbar, book icon in a notebook) — reads the page of a free book open in a Cmux browser tab and asks the agent for one lesson from it (mode `lesson`). Only pages anyone can read without signing in; the page's text goes into the prompt and is never written to disk. README: "Lessons from a free book open in Cmux".
 - **Settings** `/settings` — default ACP agent, per-machine command overrides, connection test, permission mode (ask / auto).
 - **CLI** (agents should use it for structure): `node framework/cli.mjs new|chapter|plan|ref|validate|toc|list|tag|untag|archive|unarchive|place|folder` — run with no args for help.
 
@@ -61,4 +63,4 @@ One request = one change: a single new chapter, a single topic, or one edit. Nev
 
 ## Changing the framework
 
-Viewer: `framework/viewer/` (no build step, ES modules; new primitives in `js/primitives/`, registered in `primitives/index.js`). Server: `framework/server/` (session manager; `acp-client.mjs` starts agents with the AgentApps framework v2's `AcpClient` from the `agentapps_framework/` submodule, which tracks its `develop` branch; protocol fixes belong there). Prompts: `framework/prompts/`. Document any new primitive in `framework/FORMAT.md`. Run `npm test` after lib/server changes.
+Viewer: `framework/viewer/` (no build step, ES modules; new primitives in `js/primitives/`, registered in `primitives/index.js`). Server: `framework/server/` (session manager; `acp-client.mjs` starts agents with the AgentApps framework v2's `AcpClient` from the `agentapps_framework/` submodule, which tracks its `develop` branch; protocol fixes belong there). Free books: `framework/lib/free-books.mjs` (tabs, the free-to-read check), `framework/lib/cmux.mjs` (the `cmux` command), `framework/free-books.json` (the list the dialog offers; check the licence before adding one). Prompts: `framework/prompts/`. Document any new primitive in `framework/FORMAT.md`. Run `npm test` after lib/server changes.

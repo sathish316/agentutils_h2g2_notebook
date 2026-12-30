@@ -24,7 +24,7 @@ const HELP = `h2g2 — notebook tools
       Add a PLANNED chapter to the TOC (no file yet; shown greyed out in the viewer).
       Write it later with: chapter <name> --id ID   (promotes the planned entry in place)
 
-  ref <name> --category "C" --title "T" [--url U] [--source web|confluence|twg|jira|bitbucket|other]
+  ref <name> --category "C" --title "T" [--url U] [--source web|confluence|twg|jira|bitbucket|book|other]
              [--chapter ID] [--note "N"] [--id ID]
       Add a reference (deduplicated by URL). Prints the id to cite as [@id].
 

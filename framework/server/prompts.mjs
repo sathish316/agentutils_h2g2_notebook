@@ -8,6 +8,8 @@ export const MODES = {
   'edit-chapter': { label: 'Change this chapter', writes: true, needsChapter: true },
   answer: { label: 'Just answer', writes: false },
   framework: { label: 'Change the framework', writes: true, framework: true },
+  // Sent by POST /api/free-books/lesson with the page H2G2 just read from a Cmux tab (lib/free-books.mjs).
+  lesson: { label: 'Lesson from a free book', writes: true, hidden: true },
   // Sent from the Agent drawer's chat box: continues the same ACP session; the agent decides answer vs. edit.
   followup: { label: 'Follow up', writes: true, hidden: true },
 };
@@ -30,9 +32,10 @@ function tocText(chapters) {
 }
 
 /** warm: the ACP session already received the base instructions earlier in this conversation. */
-export async function buildPrompt(notebook, { mode, chapterId, topicId, message }, { warm = false } = {}) {
+export async function buildPrompt(notebook, { mode, chapterId, topicId, message, page }, { warm = false } = {}) {
   if (!MODES[mode]) throw new Error(`Unknown mode: ${mode}`);
   if (!message?.trim()) throw new Error('message is required');
+  if (mode === 'lesson' && !page) throw new Error('A lesson needs the open page of a book');
   const nb = await loadNotebookForViewer(notebook);
   const chapter = chapterId ? flatten(nb.toc.chapters).find((c) => c.id === chapterId) : null;
   if (MODES[mode].needsChapter && !chapter) throw new Error(`Mode ${mode} needs a valid chapterId`);
@@ -64,6 +67,15 @@ export async function buildPrompt(notebook, { mode, chapterId, topicId, message 
     contextLine: chapter
       ? `Context: the reader is on chapter "${chapter.title}" (\`${chapter.file}\`)${topic ? `, topic "${topic.title}"` : ''}. Read it first.`
       : 'Context: the whole notebook.',
+    ...(page && {
+      bookTitle: page.book ? `${page.book.title}, by ${page.book.author}` : '(not on H2G2’s list: find its title and authors on the page or the site)',
+      bookLicence: page.licence || 'none found; look for one on the site before you reuse anything',
+      pageTitle: page.title,
+      pageLink: page.link,
+      bookCut: page.cut ? ' **The page was too long, so its end is missing.**' : '',
+      bookMark: page.id,
+      bookText: page.text,
+    }),
   };
   const read = (f) => fs.readFile(path.join(FRAMEWORK_DIR, 'prompts', f), 'utf8');
   const task = render(await read(`${mode}.md`), vars);

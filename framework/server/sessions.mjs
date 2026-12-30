@@ -98,14 +98,16 @@ export class SessionManager {
   }
 
   // ---- jobs -----------------------------------------------------------------
-  async ask(notebook, { agentId, mode = 'new-chapter', chapterId, topicId, message, autoApprove }) {
+  /** page: the open page of a free book (lib/free-books.mjs), for mode 'lesson'. Never taken from a browser's request. */
+  async ask(notebook, { agentId, mode = 'new-chapter', chapterId, topicId, message, autoApprove }, { page = null } = {}) {
     if (typeof autoApprove === 'boolean') this.setAutoApprove(notebook, autoApprove);
     if (!MODES[mode]) throw new Error(`Unknown mode: ${mode}`);
     if (!message?.trim()) throw new Error('message is required');
+    if (mode === 'lesson' && !page) throw new Error('Use “Lesson from a free book” for this');
     agentId ||= (await loadSettings()).defaultAgent;
     await getAgent(agentId);
     const ch = this.#channel(notebook);
-    const job = { id: randomUUID().slice(0, 8), notebook, agentId, mode, chapterId, topicId, message: message.trim(), createdAt: Date.now() };
+    const job = { id: randomUUID().slice(0, 8), notebook, agentId, mode, chapterId, topicId, message: message.trim(), createdAt: Date.now(), ...(page && { page }) };
     ch.queue.push(job);
     this.emit(notebook, 'job_queued', { jobId: job.id, job: this.state(notebook).queue.at(-1), position: ch.queue.length + (ch.running ? 1 : 0) });
     queueMicrotask(() => this.#pump(notebook));

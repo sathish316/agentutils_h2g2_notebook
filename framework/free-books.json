@@ -1,0 +1,33 @@
+{
+  "$comment": "Free books H2G2 knows: offered in \"Lesson from a free book\", and recognised by their address when they are open. Any other page works too when it can be read without signing in. licence is what the book or its repository states; leave it out when neither does.",
+  "books": [
+    {
+      "title": "Functional Programming in Lean",
+      "author": "David Thrane Christiansen",
+      "url": "https://lean-lang.org/functional_programming_in_lean/",
+      "licence": "CC BY 4.0 for the 2023 edition; later changes © Lean FRO",
+      "about": "Lean as a programming language, no functional programming needed"
+    },
+    {
+      "title": "Theorem Proving in Lean 4",
+      "author": "Jeremy Avigad, Leonardo de Moura, Soonho Kong and Sebastian Ullrich",
+      "url": "https://lean-lang.org/theorem_proving_in_lean4/",
+      "licence": "Apache 2.0",
+      "about": "Dependent types, propositions and tactics"
+    },
+    {
+      "title": "Mathematics in Lean",
+      "author": "Jeremy Avigad and Patrick Massot",
+      "url": "https://leanprover-community.github.io/mathematics_in_lean/",
+      "licence": "CC BY 4.0 for the text, Apache 2.0 for the code",
+      "about": "Formal mathematics with Mathlib"
+    },
+    {
+      "title": "Metaprogramming in Lean 4",
+      "author": "The Lean community",
+      "url": "https://leanprover-community.github.io/lean4-metaprogramming-book/",
+      "licence": "Apache 2.0",
+      "about": "Macros, elaboration and writing tactics"
+    }
+  ]
+}

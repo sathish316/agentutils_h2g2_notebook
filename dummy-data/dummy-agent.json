@@ -2,6 +2,11 @@
   "$comment": "Replies of the offline dummy agent in dummy runs (scripts/dummy.sh). Rules are matched against the whole prompt h2g2 sends; the first match wins. Paths are relative to the repo root (the agent's cwd).",
   "rules": [
     {
+      "match": "Task: write ONE lesson from the free book",
+      "thought": "Looking at the page",
+      "reply": "Dummy agent: the page of the book reached me, but I can't write lessons. Pick a real agent in the dialog to get one."
+    },
+    {
       "match": "Name: tea-brewing[\\s\\S]*Add one `## ` topic",
       "thought": "Reading the chapter and adding one topic",
       "tool": "Edit chapters/tea-basics.md",

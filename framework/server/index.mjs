@@ -6,6 +6,8 @@ import path from 'node:path';
 import { ROOT, NOTEBOOKS_DIR, FRAMEWORK_DIR, NAME_RE, listNotebooks, loadNotebookForViewer, isNotebook, validateNotebook, createNotebook, setArchived, setTags, setDetails, notebookDir } from '../lib/notebook.mjs';
 import { H2G2_DIR, REPO_PLACES, locate, splitNotebookPath } from '../lib/paths.mjs';
 import { listFolders, createFolder, deleteFolder, renameFolder, moveToFolder, MAX_FOLDER_DEPTH } from '../lib/folders.mjs';
+import { knownBooks, listOpenPages, openKnownBook, readOpenBook } from '../lib/free-books.mjs';
+import { slugify } from '../viewer/js/shared/slug.js';
 import { movePlace, syncNotebook, repoStatus, placeNotices, DEFAULT_MESSAGES } from '../lib/places.mjs';
 import { agentCommitMessage } from './commit-message.mjs';
 import { INIT_TIMEOUT_MS, newSession, startAgent } from './acp-client.mjs';
@@ -203,6 +205,13 @@ async function api(req, res, parts) {
       return json(res, 200, { ok: true });
     }
   }
+  if (parts[0] === 'free-books' && parts.length === 1 && method === 'GET') {
+    // Tabs open in Cmux. `error` says why there is no list (not running in Cmux, …); the dialog shows it.
+    const pages = await listOpenPages().catch((err) => err);
+    return json(res, 200, { known: await knownBooks(), ...(pages instanceof Error ? { pages: [], error: pages.message } : { pages: pages.filter((p) => !isOwnPage(p.link)) }) });
+  }
+  if (parts[0] === 'free-books' && parts[1] === 'open' && method === 'POST') return json(res, 200, await openKnownBook((await readBody(req)).url));
+  if (parts[0] === 'free-books' && parts[1] === 'lesson' && method === 'POST') return json(res, 202, await freeBookLesson(await readBody(req)));
   if (parts[0] === 'agents' && parts[2] === 'test' && method === 'POST') return json(res, 200, await testAgent(parts[1]));
   if (parts[0] === 'agents' && method === 'GET') {
     const agents = await listAgents();
@@ -217,6 +226,23 @@ async function api(req, res, parts) {
     return json(res, 200, saved);
   }
   return json(res, 404, { error: 'Not found' });
+}
+
+// H2G2's own tab is no book (only matters when local addresses are allowed; book pages of the dummy run are assets).
+const isOwnPage = (link) => new URL(link).port === String(PORT) && !/\/assets\//.test(link);
+
+/** Read the open page of a free book, then ask the agent for one lesson from it, in an existing notebook or a new one. */
+async function freeBookLesson({ surface, focus, notebook, newTitle, agentId, autoApprove }) {
+  const title = String(newTitle || '').trim();
+  const name = notebook ? String(notebook) : slugify(title);
+  if (notebook ? !(await isNotebook(name)) : !title) throw new Error(notebook ? `No notebook "${name}"` : 'Give the new notebook a title');
+  if (!notebook && locate(name)) throw new Error(`There is already a notebook called "${name}". Pick it from the list, or use another title.`);
+  if (agentId) await getAgent(agentId);
+  const page = await readOpenBook(String(surface || ''));
+  if (!notebook) await createNotebook(name, { title, scope: 'general', description: `Lessons from ${page.book?.title || page.title}` });
+  const what = `Lesson from ${page.book && page.book.title !== page.title ? `${page.book.title}: ` : ''}${page.title}`;
+  const job = await sessions.ask(name, { agentId, mode: 'lesson', message: [what, String(focus || '').trim()].filter(Boolean).join('\n'), autoApprove }, { page });
+  return { name, jobId: job.id };
 }
 
 /** Spawn the agent, run the ACP handshake + session/new, then shut it down. */

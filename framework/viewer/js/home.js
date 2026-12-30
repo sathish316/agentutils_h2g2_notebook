@@ -2,6 +2,7 @@
 import { api } from './api.js';
 import { h, icon, colorsFor, toast } from './util.js';
 import { storedProgress } from './progress.js';
+import { freeBookDialog } from './free-book.js';
 
 function fraction(nb) {
   const p = storedProgress(nb.name);
@@ -542,6 +543,7 @@ async function boot() {
     h('span', { class: 'title' }, '📓 H2G2'),
     h('span', { class: 'spacer' }),
     h('button', { class: 'tbtn', onclick: () => { const f = currentFolder(); newFolder(f && canNest(f) ? f : null); }, html: `${icon('folder-plus')}<span>New folder</span>` }),
+    h('button', { class: 'tbtn', title: 'Write a lesson from a free book that is open in Cmux', onclick: () => freeBookDialog({ onSent: ({ name }) => { location.href = `/notebooks/${encodeURIComponent(name)}/`; } }).catch((err) => toast(err.message)), html: `${icon('book')}<span>Lesson from a free book</span>` }),
     h('button', { class: 'tbtn', onclick: () => newNotebook('', currentFolder()), html: `${icon('plus')}<span>New notebook</span>` }),
     h('a', { class: 'tbtn', href: '/settings', title: 'Settings', html: icon('gear') }));
   document.body.append(bar, h('main', { class: 'library' },
