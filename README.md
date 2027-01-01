@@ -45,7 +45,8 @@ npm run app:build      # dist/desktop/H2G2-<platform>-<arch>/H2G2.app: open it, 
 - **While you are elsewhere.** A notification says when an agent has finished or needs a permission, and the Dock icon
   shows a badge while one is waiting.
 - **The built app is a thin shell.** `H2G2.app` holds only the window code and the path of this checkout; notebooks, the
-  server and the viewer stay in the repo, so the app follows `git pull`. Rebuild it when `desktop/` changes or the
+  server and the viewer stay in the repo, so the app follows `git pull`. On macOS, both npm launch commands run
+  `H2G2.app` so Cmd+Tab shows H2G2. They rebuild it automatically when the desktop shell changes or the
   checkout moves. Started from the Finder or the Dock it takes `PATH` from your login shell, so `node`, `npx` and the
   agents are found. It is not signed: it runs on the Mac that built it.
 - Fonts are bundled (`@fontsource-variable/*`), so the pages need no network.

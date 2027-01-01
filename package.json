@@ -18,7 +18,7 @@
     "h2g2": "node framework/cli.mjs",
     "test": "node --test \"framework/test/**/*.test.mjs\"",
     "dummy": "scripts/dummy.sh",
-    "app": "electron .",
+    "app": "node desktop/launch.mjs",
     "app:dummy": "H2G2_DESKTOP=1 scripts/dummy.sh",
     "app:icon": "electron desktop/make-icon.mjs",
     "app:build": "node desktop/build.mjs"
