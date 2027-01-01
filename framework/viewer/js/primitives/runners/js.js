@@ -14,7 +14,11 @@ addEventListener('message', async (e) => {
     let r = (0, eval)(code);
     if (r && typeof r.then === 'function') r = await r;
     if (r !== undefined) out.push({ type: 'res', text: fmt(r) });
-  } catch (err) { out.push({ type: 'err', text: String(err && err.stack || err) }); }
+  } catch (err) {
+    // The stack is all sandbox internals; the reader needs the message and the line of their code.
+    const at = /<anonymous>:(\\d+):\\d+/.exec(String(err && err.stack || ''));
+    out.push({ type: 'err', text: String(err) + (at ? '\\n  at line ' + at[1] : '') });
+  }
   parent.postMessage({ id, out }, '*');
 });
 <\/script>`;

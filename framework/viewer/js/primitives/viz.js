@@ -26,5 +26,5 @@ export function mount(el, src, info, ctx) {
   fig.body.append(h('div', { class: 'viz-wrap' }, frame));
   fig.addAction('reset', 'Reload', () => { frame.removeAttribute('src'); frame.removeAttribute('srcdoc'); load(); });
   if (info.opts.src) fig.addAction('external', 'Open in new tab', () => window.open(new URL(info.opts.src, ctx.baseUrl), '_blank', 'noopener'));
-  fig.addAction('expand', 'Fullscreen', () => fig.toggleFullscreen());
+  fig.addExpand();
 }

@@ -11,6 +11,7 @@ import { slugify } from '../viewer/js/shared/slug.js';
 import { movePlace, syncNotebook, repoStatus, placeNotices, DEFAULT_MESSAGES } from '../lib/places.mjs';
 import { agentCommitMessage } from './commit-message.mjs';
 import { INIT_TIMEOUT_MS, newSession, startAgent } from './acp-client.mjs';
+import { createGuard } from './guard.mjs';
 import { SessionManager } from './sessions.mjs';
 import { MODES } from './prompts.mjs';
 import { listAgents, getAgent, checkAgent, loadSettings, saveSettings, PERMISSION_MODES } from './settings.mjs';
@@ -23,16 +24,23 @@ const VENDOR = {
   dompurify: path.join(ROOT, 'node_modules/dompurify/dist'),
   mermaid: path.join(ROOT, 'node_modules/mermaid/dist'),
   'sql.js': path.join(ROOT, 'node_modules/sql.js/dist'),
+  // Bundled fonts (viewer/css/fonts.css), so pages need no network and look the same in the desktop app.
+  'font-inter': path.join(ROOT, 'node_modules/@fontsource-variable/inter'),
+  'font-fraunces': path.join(ROOT, 'node_modules/@fontsource-variable/fraunces'),
+  'font-source-serif-4': path.join(ROOT, 'node_modules/@fontsource-variable/source-serif-4'),
+  'font-caveat': path.join(ROOT, 'node_modules/@fontsource-variable/caveat'),
+  'font-jetbrains-mono': path.join(ROOT, 'node_modules/@fontsource-variable/jetbrains-mono'),
 };
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.md': 'text/markdown; charset=utf-8',
   '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif',
   '.webp': 'image/webp', '.wasm': 'application/wasm', '.csv': 'text/csv; charset=utf-8', '.txt': 'text/plain; charset=utf-8',
-  '.map': 'application/json', '.sql': 'text/plain; charset=utf-8', '.ico': 'image/x-icon',
+  '.map': 'application/json', '.sql': 'text/plain; charset=utf-8', '.ico': 'image/x-icon', '.woff2': 'font/woff2',
 };
 
 const sessions = new SessionManager();
+const guard = createGuard();
 
 const send = (res, status, body, headers = {}) => {
   res.writeHead(status, { 'cache-control': 'no-store', ...headers });
@@ -52,14 +60,14 @@ async function readBody(req) {
   try { return JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch { throw Object.assign(new Error('Invalid JSON'), { status: 400 }); }
 }
 
-async function serveFile(res, baseDir, rel) {
+async function serveFile(res, baseDir, rel, cacheControl = 'no-cache') {
   const file = path.resolve(baseDir, '.' + path.posix.normalize('/' + rel));
   if (!file.startsWith(baseDir)) return send(res, 403, 'Forbidden');
   if (path.basename(file).startsWith('.')) return send(res, 404, 'Not found');
   try {
     const st = await fsp.stat(file);
     if (!st.isFile()) return send(res, 404, 'Not found');
-    res.writeHead(200, { 'content-type': MIME[path.extname(file).toLowerCase()] || 'application/octet-stream', 'content-length': st.size, 'cache-control': 'no-cache' });
+    res.writeHead(200, { 'content-type': MIME[path.extname(file).toLowerCase()] || 'application/octet-stream', 'content-length': st.size, 'cache-control': cacheControl });
     fs.createReadStream(file).pipe(res);
   } catch {
     send(res, 404, 'Not found');
@@ -187,6 +195,8 @@ async function api(req, res, parts) {
     if (!action && method === 'GET') return json(res, 200, await loadNotebookForViewer(name));
     if (action === 'events' && method === 'GET') return sse(req, res, name);
     if (action === 'state' && method === 'GET') return json(res, 200, sessions.state(name));
+    // Where the notebook's files are on this machine (the desktop app's "Show in Finder").
+    if (action === 'location' && method === 'GET') { const at = locate(name); return json(res, 200, { name, place: at.place, folder: at.folder, dir: at.dir }); }
     if (action === 'validate' && method === 'GET') return json(res, 200, await validateNotebook(name));
     if (action === 'ask' && method === 'POST') {
       const job = await sessions.ask(name, await readBody(req));
@@ -271,14 +281,18 @@ const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, 'http://x');
     const p = decodeURIComponent(url.pathname);
-    if (p.startsWith('/api/')) return await api(req, res, p.slice(5).split('/').filter(Boolean));
+    const isApi = p.startsWith('/api/');
+    const refused = guard(req, isApi);
+    if (refused) return json(res, refused.status, { error: refused.error });
+    if (isApi) return await api(req, res, p.slice(5).split('/').filter(Boolean));
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'Method not allowed');
     if (p === '/' || p === '/index.html') return serveFile(res, VIEWER, 'home.html');
     if (p === '/settings' || p === '/settings.html') return serveFile(res, VIEWER, 'settings.html');
     if (p.startsWith('/framework/')) return serveFile(res, VIEWER, p.slice('/framework/'.length));
     if (p.startsWith('/vendor/')) {
       const [, , lib, ...rest] = p.split('/');
-      return VENDOR[lib] ? serveFile(res, VENDOR[lib], rest.join('/')) : send(res, 404, 'Not found');
+      // Font files never change under a package version, so the browser may keep them (no refetch, no flash of fallback text per page).
+      return VENDOR[lib] ? serveFile(res, VENDOR[lib], rest.join('/'), lib.startsWith('font-') ? 'public, max-age=604800' : undefined) : send(res, 404, 'Not found');
     }
     const m = /^\/notebooks\/([^/]+)(\/.*)?$/.exec(p);
     if (m) {

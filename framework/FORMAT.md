@@ -41,7 +41,7 @@ Fence options use `key=value` (quote values with spaces): ` ```mermaid title="Wr
 - GitHub-flavoured markdown: lists, task lists, tables, footnotes-style emphasis, `<details><summary>` for collapsibles.
 - Tables become sortable (click a header); tables with more than 8 rows get a filter box.
 - Cross-link chapters/topics: `[see partitions](#/kafka-basics/partitions)`.
-- Cite sources inline: `[@ref-id]` → numbered superscript linking to References. Every id must exist in references.json.
+- Cite sources inline: `[@ref-id]` → numbered superscript; hovering or clicking it shows a card with the reference's title, source, note and link, so give references a useful `--note`. Every id must exist in references.json.
 
 ### Callouts
 ```
@@ -63,6 +63,8 @@ sequenceDiagram
 ```
 ````
 Any mermaid diagram type works. Keep labels short; quote labels with special characters (`A["foo (bar)"]`).
+
+Diagrams render in a clean look, which is easiest to read. Add `look=handDrawn` to a fence (` ```mermaid look=handDrawn title="The idea" `) only for a loose conceptual sketch with few, short labels.
 
 ### SVG (zoom / pan / fullscreen)
 ````
@@ -99,6 +101,6 @@ Options: `title="…"`, `autorun` (run when the chapter opens; use for setup blo
 Any other fence (` ```java `, ` ```bash `…) renders as a code block with a copy button.
 
 ## Writing guidance
-- Chapter = one coherent idea, 5–15 minutes of reading. Open with 1–2 sentences on why it matters; end with a short "Key takeaways" list.
+- Chapter = one coherent idea, 5–15 minutes of reading. Open with 1–2 sentences on why it matters; end with a short `## Key takeaways` list: the viewer shows what follows that heading (also `## Takeaways` or `## Summary`) as the chapter's summary card.
 - Explain → visualize → let the reader poke at it: pair concepts with a diagram, and add a runnable or viz exploration where it helps.
 - Cite non-obvious claims. Never invent org-specific facts (team names, owners, systems); if a source can't be found, say so.

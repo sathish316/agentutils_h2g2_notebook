@@ -1,6 +1,6 @@
 // Primitive registry. Two kinds:
 //   blocks    — fenced code blocks, chosen by kindFor(info) at markdown render time, mounted at hydrate time.
-//   enhancers — DOM passes over rendered chapter HTML (tables, callouts, citations, links, svg images).
+//   enhancers — DOM passes over rendered chapter HTML (tables, callouts, citations, links, svg images, takeaways).
 // To add a primitive: create a module exporting { kind, match(info), mount(el, src, info, ctx) } (block)
 // or { name, enhance(root, ctx) } (enhancer), add it below, and document its syntax in framework/FORMAT.md.
 import { parseInfo } from '../util.js';
@@ -13,9 +13,10 @@ import * as table from './table.js';
 import * as callout from './callout.js';
 import * as cite from './cite.js';
 import * as links from './links.js';
+import * as takeaways from './takeaways.js';
 
 export const blocks = [mermaid, svg, viz, run, code]; // code is the fallback; keep it last
-export const enhancers = [callout, table, cite, links, svg.imageEnhancer];
+export const enhancers = [callout, table, cite, links, svg.imageEnhancer, takeaways];
 
 export function kindFor(info) {
   return (blocks.find((b) => b.match(info)) || code).kind;
@@ -23,7 +24,7 @@ export function kindFor(info) {
 
 /**
  * ctx: { notebook, baseUrl, chapter, refIndex: Map(id -> {n, ref}), files: Map(file -> chapterId),
- *        pageState: {}, dark, sketch, navigate(hash) }
+ *        pageState: {}, dark, navigate(hash) }
  */
 export async function hydrate(root, ctx) {
   for (const e of enhancers) {

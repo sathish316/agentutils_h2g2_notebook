@@ -24,6 +24,44 @@ The agent that generates the first chapter and ACP agent that generates subseque
 
 If the agent is unsure whether the topic is general or org specific, it can ask the user. The primary agent is responsible for passing this general or org specific metadata to the ACP agent for subsequent chapters.
 
+# Desktop app
+
+H2G2 runs as a desktop app (Electron) as well as in a browser. Both show the same pages from the same server.
+
+```bash
+npm install
+npm run app            # the desktop app on your notebooks
+npm run app:dummy      # the same on the dummy notebooks and the offline dummy agent
+npm run app:build      # dist/desktop/H2G2-<platform>-<arch>/H2G2.app: open it, or copy it to /Applications
+```
+
+- **One server, two fronts.** The app uses an H2G2 server that is already running on the port (4242, or `PORT`), for
+  example from `npm start`; otherwise it starts one with your own Node and stops it when the app quits. If the server
+  is stopped under it (from Launchpad, say), the app offers to restart it.
+- **A native window.** The toolbar is the title bar; the menu bar has New Notebook (⌘N), New Folder (⇧⌘N), the command
+  palette (⌘K), Toggle Outline (⌘\), Toggle Agent Panel (⌘J), Appearance, Back and Forward (⌘[ ⌘]), Library (⇧⌘L),
+  Settings (⌘,) and Keyboard Shortcuts (⌘/). Window size and place are remembered. A link to another site opens in your
+  browser; a notebook can be opened in a second window.
+- **While you are elsewhere.** A notification says when an agent has finished or needs a permission, and the Dock icon
+  shows a badge while one is waiting.
+- **The built app is a thin shell.** `H2G2.app` holds only the window code and the path of this checkout; notebooks, the
+  server and the viewer stay in the repo, so the app follows `git pull`. Rebuild it when `desktop/` changes or the
+  checkout moves. Started from the Finder or the Dock it takes `PATH` from your login shell, so `node`, `npx` and the
+  agents are found. It is not signed: it runs on the Mac that built it.
+- Fonts are bundled (`@fontsource-variable/*`), so the pages need no network.
+
+The code is in `desktop/` (`main.mjs` the main process, `preload.cjs` what pages may ask of it, `build.mjs` the
+packager, `icon.svg` → `npm run app:icon` → `icon.png`). What a page may open and which pages get permissions follow
+the AgentApps framework's rules (`agentapps_framework/electron_framework/ts/src/links.ts`).
+
+# Who may talk to the server
+
+The server has no sign-in and can run agents, so it follows the AgentApps framework's rules (0.8.0,
+`framework/server/guard.mjs`): it listens on this computer only (`HOST`, default `127.0.0.1`), answers only to
+`localhost` and IP addresses, and its API takes requests only from H2G2's own pages, not from another website open in
+the browser or a sandboxed `viz` frame in a chapter. Tools that send no `Origin` (curl, the CLI, tests) work as before.
+To open it by another name (`mymac.local`, a tunnel), list the name in `AGENTAPP_ALLOWED_HOSTS`, comma separated.
+
 # Launchpad
 
 H2G2 shows up as a card in the shared AgentApps Launchpad, the one home page for
@@ -85,7 +123,7 @@ This serves fake notebooks from `dummy-data/notebooks` (copied to `.dummy/notebo
 
 The default agent is **Dummy (offline)**, the AgentApps framework's scripted ACP agent: no network or sign-in. On the
 *Tea basics* chapter, **Just answer** gets a canned reply and **Add topic** really edits the chapter (adds *Choosing a
-teapot*), so the agent drawer, file writes and live reload can be checked end to end. Its replies are in
+teapot*), so the agent panel, file writes and live reload can be checked end to end. Its replies are in
 `dummy-data/dummy-agent.json`. `npm test` also validates the dummy notebooks.
 
 **Lesson from a free book** works there without Cmux: a stand-in (`dummy-data/cmux/`) shows three made-up tabs. *Counting

@@ -1,0 +1,9 @@
+/* Fonts are bundled (npm: @fontsource-variable/*, served from /vendor/font-*), so pages look the same offline and in the desktop app. */
+@import url("/vendor/font-inter/wght.css");
+@import url("/vendor/font-inter/wght-italic.css");
+@import url("/vendor/font-source-serif-4/opsz.css");
+@import url("/vendor/font-source-serif-4/opsz-italic.css");
+@import url("/vendor/font-fraunces/opsz.css");
+@import url("/vendor/font-fraunces/opsz-italic.css");
+@import url("/vendor/font-caveat/wght.css");
+@import url("/vendor/font-jetbrains-mono/wght.css");

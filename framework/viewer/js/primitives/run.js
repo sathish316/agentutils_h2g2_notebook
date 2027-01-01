@@ -2,6 +2,7 @@
 import { h, icon } from '../util.js';
 import { makeFigure } from './figure.js';
 import { makeSortable } from './table.js';
+import { shortcutLabel } from '../commands.js';
 
 export const kind = 'run';
 
@@ -33,9 +34,9 @@ function renderOutput(out, items) {
 export function mount(el, src, info, ctx) {
   const name = ENGINES[info.lang];
   const fig = makeFigure({ kind: LABELS[name], title: info.opts.title || '' });
-  const editor = h('textarea', { class: 'run-editor', spellcheck: 'false', rows: Math.min(24, src.split('\n').length + 1) });
+  const editor = h('textarea', { class: 'run-editor', spellcheck: 'false', 'aria-label': `${info.opts.title || 'Code'} (${name}, editable)`, rows: Math.min(24, src.split('\n').length + 1) });
   editor.value = src;
-  const out = h('div', { class: 'run-out', 'aria-live': 'polite' });
+  const out = h('div', { class: 'run-out', role: 'log', 'aria-live': 'polite' });
   const status = h('span', { class: 'run-status' });
   fig.body.append(editor, out);
   fig.actions.append(status);
@@ -43,38 +44,53 @@ export function mount(el, src, info, ctx) {
   if (info.flags.has('hidden')) fig.el.classList.add('hidden');
 
   editor.addEventListener('keydown', (e) => {
-    if (e.key === 'Tab') {
+    if (e.key === 'Tab' && !e.shiftKey && !e.altKey && !e.metaKey && !e.ctrlKey) {
       e.preventDefault();
       editor.setRangeText('  ', editor.selectionStart, editor.selectionEnd, 'end');
     } else if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
       e.preventDefault();
       exec();
+    } else if (e.key === 'Escape') {
+      editor.blur(); // Tab indents here, so Escape is the way out for keyboard users
     }
   });
 
   let running = false;
+  const setRunning = (on) => {
+    running = on;
+    runBtn.disabled = on;
+    runBtn.setAttribute('aria-busy', String(on));
+    runBtn.innerHTML = on ? '<span class="spinner"></span><span>Running…</span>' : `${icon('play', 15)}<span>Run</span>`;
+    fig.el.classList.toggle('running', on);
+  };
+  const setStatus = (text, cls = '') => {
+    status.textContent = text;
+    status.className = `run-status${cls ? ` ${cls}` : ''}`;
+  };
   async function exec() {
     if (running) return;
-    running = true;
-    runBtn.disabled = true;
+    setRunning(true);
     const t0 = performance.now();
-    status.textContent = 'running…';
+    setStatus('starting…');
     try {
       const mod = await engine(name);
-      const items = await mod.run(editor.value, ctx.pageState, (msg) => { status.textContent = msg; });
+      const items = await mod.run(editor.value, ctx.pageState, (msg) => setStatus(msg));
       renderOutput(out, items.length ? items : [{ type: 'res', text: '✓ done (no output)' }]);
-      status.textContent = `${Math.round(performance.now() - t0)} ms`;
+      const failed = items.some((it) => it.type === 'err');
+      setStatus(`${failed ? 'finished with errors · ' : ''}${Math.round(performance.now() - t0)} ms`, failed ? 'err' : '');
     } catch (err) {
-      renderOutput(out, [{ type: 'err', text: String(err?.message || err) }]);
-      status.textContent = 'error';
+      // The engine itself did not start (offline on first run, a blocked download…): say so in plain words.
+      out.replaceChildren(h('div', { class: 'run-fail' },
+        h('strong', {}, `Couldn’t start the ${LABELS[name].split(' · ')[0]} engine.`),
+        h('span', {}, String(err?.message || err))));
+      setStatus('failed', 'err');
     } finally {
-      running = false;
-      runBtn.disabled = false;
+      setRunning(false);
     }
   }
-  const runBtn = fig.addAction('play', 'Run (⌘/ctrl+enter)', exec, 'primary');
-  runBtn.insertAdjacentText('beforeend', ' Run');
-  fig.addAction('reset', 'Reset code', () => { editor.value = src; out.replaceChildren(); status.textContent = ''; });
+  const runBtn = fig.addAction('play', 'Run', exec, 'primary', shortcutLabel('mod+enter'));
+  runBtn.append(h('span', {}, 'Run'));
+  fig.addAction('reset', 'Reset code and output', () => { editor.value = src; out.replaceChildren(); setStatus(''); });
 
   return info.flags.has('autorun') ? { autorun: exec } : undefined;
 }

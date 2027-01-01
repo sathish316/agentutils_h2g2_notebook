@@ -32,7 +32,7 @@ let queue = Promise.resolve();
 export async function mount(el, src, info, ctx) {
   const fig = makeFigure({ kind: 'diagram', title: info.opts.title });
   el.replaceChildren(fig.el);
-  const look = info.opts.look || (ctx.sketch ? 'handDrawn' : 'classic');
+  const look = info.opts.look || 'classic'; // the author's choice per diagram; clean unless they say otherwise
   const job = queue.then(async () => {
     const m = await mermaid(ctx, look);
     const id = `mmd-${Date.now().toString(36)}-${seq++}`;

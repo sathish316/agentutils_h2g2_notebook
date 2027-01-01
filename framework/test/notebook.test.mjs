@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { NOTEBOOKS_DIR, createNotebook, setArchived, setDetails, setTags, normalizeTag, listNotebooks, addChapter, addReference, validateNotebook, loadNotebookForViewer, slugify, extractTopics } from '../lib/notebook.mjs';
+import { NOTEBOOKS_DIR, createNotebook, setArchived, setDetails, setTags, normalizeTag, listNotebooks, addChapter, addReference, validateNotebook, loadNotebookForViewer, countWords, slugify, extractTopics } from '../lib/notebook.mjs';
 import { parseInfo } from '../viewer/js/shared/fence.js';
 
 const NAME = `zz-test-${process.pid}`;
@@ -18,6 +18,23 @@ test('fence info parsing', () => {
   assert.equal(i.lang, 'python');
   assert.ok(i.flags.has('run') && i.flags.has('autorun'));
   assert.deepEqual(i.opts, { title: 'Hello world', height: '300' });
+});
+
+test('word count: prose only', async (t) => {
+  assert.equal(countWords(''), 0);
+  assert.equal(countWords('# Two words\n\nDon’t count [this link](https://example.com/a/b) or [@ref-id] markers.'), 8);
+  assert.equal(countWords('> [!NOTE]\n> One **two** `three`.\n\n```js\nnot these words\n```\n\nfour'), 4);
+  assert.equal(countWords('````md\n```js\ninner\n```\nstill code\n````\n| a | b |\n|---|---|\n'), 2, 'a longer fence holds a shorter one');
+
+  const name = `${NAME}-words`;
+  t.after(() => fs.rm(path.join(NOTEBOOKS_DIR, name), { recursive: true, force: true }));
+  await createNotebook(name, { title: 'Words', scope: 'general' });
+  await addChapter(name, { title: 'One' });
+  await addChapter(name, { title: 'Two', planned: true });
+  await fs.writeFile(path.join(NOTEBOOKS_DIR, name, 'chapters/one.md'), '# One\n\n## Topic\nThree more words.\n');
+  const { chapters } = (await loadNotebookForViewer(name)).toc;
+  assert.equal(chapters[0].words, 5);
+  assert.ok(!('words' in chapters[1]), 'a planned chapter has nothing to count');
 });
 
 test('notebook lifecycle + validation', async (t) => {
@@ -47,6 +64,8 @@ test('planned chapters are promoted in place', async (t) => {
   await addChapter(name, { title: 'Two', summary: 'later', planned: true });
   await addChapter(name, { title: 'Three', planned: true });
   assert.deepEqual((await validateNotebook(name)).errors, []);
+  const listed = async () => { const n = (await listNotebooks()).find((x) => x.name === name); return [n.chapterCount, n.writtenCount]; };
+  assert.deepEqual(await listed(), [3, 1], 'the library counts the plan and what is written apart');
   let nb = await loadNotebookForViewer(name);
   assert.equal(nb.toc.chapters[1].status, 'planned');
   assert.equal(nb.toc.chapters[1].file, undefined);
@@ -55,6 +74,7 @@ test('planned chapters are promoted in place', async (t) => {
   nb = await loadNotebookForViewer(name);
   assert.deepEqual(nb.toc.chapters.map((c) => [c.id, c.status || 'written']), [['one', 'written'], ['two', 'written'], ['three', 'planned']]);
   assert.equal(nb.toc.chapters[1].summary, 'later');
+  assert.deepEqual(await listed(), [3, 2]);
   assert.deepEqual((await validateNotebook(name)).errors, []);
 });
 

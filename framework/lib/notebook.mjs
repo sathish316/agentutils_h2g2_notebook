@@ -68,7 +68,9 @@ export async function listNotebooks({ sync = false } = {}) {
         continue;
       }
       const toc = await readJson(path.join(dir, 'toc.json'), EMPTY_TOC).catch(() => EMPTY_TOC);
-      out.push({ ...meta, tags: normalizeTags(meta.tags), name, initialized: true, chapterCount: flatten(toc.chapters).length, ...extra });
+      // chapterCount is the whole learning plan; writtenCount leaves out the planned chapters (what there is to read today).
+      const chapters = flatten(toc.chapters);
+      out.push({ ...meta, tags: normalizeTags(meta.tags), name, initialized: true, chapterCount: chapters.length, writtenCount: chapters.filter((c) => c.status !== 'planned').length, ...extra });
     }
   }
   return out.sort((a, b) => a.name.localeCompare(b.name));
@@ -90,19 +92,39 @@ export async function loadNotebook(name) {
   return { dir, meta: { ...meta, name }, toc, references };
 }
 
-/** Notebook payload for the viewer: TOC enriched with topics parsed from each chapter. */
+/** Words of prose in a chapter: what a reader reads, so no code blocks, link targets, citations or markup. */
+export function countWords(markdown) {
+  const prose = [];
+  let fence = ''; // the marker that opened the current code block
+  for (const line of String(markdown).split('\n')) {
+    const mark = /^[\s>]*(`{3,}|~{3,})/.exec(line)?.[1];
+    if (fence) { if (mark?.startsWith(fence)) fence = ''; continue; }
+    if (mark) fence = mark; else prose.push(line);
+  }
+  const text = prose.join('\n')
+    .replace(/<!--[\s\S]*?-->/g, ' ')
+    .replace(/\[@[\w.-]+\]|\[!\w+\]/g, ' ')        // citations, callout markers
+    .replace(/(\]\()[^)\s]*/g, '$1')               // link and image targets
+    .replace(/https?:\/\/\S+|<\/?[a-z][^>]*>/gi, ' ');
+  return (text.match(/[\p{L}\p{N}]+(?:['’.,-][\p{L}\p{N}]+)*/gu) || []).length;
+}
+
+/** Notebook payload for the viewer: TOC enriched with the topics and the word count of each written chapter. */
 export async function loadNotebookForViewer(name) {
   const nb = await loadNotebook(name);
   const enrich = async (chapters) => Promise.all((chapters || []).map(async (c) => {
     let topics = [];
     let missing = false;
     if (c.status === 'planned') return { ...c, topics, missing, children: await enrich(c.children) };
+    let words = 0;
     try {
-      topics = extractTopics(await fs.readFile(path.join(nb.dir, c.file), 'utf8'));
+      const md = await fs.readFile(path.join(nb.dir, c.file), 'utf8');
+      topics = extractTopics(md);
+      words = countWords(md);
     } catch {
       missing = true;
     }
-    return { ...c, topics, missing, children: await enrich(c.children) };
+    return { ...c, topics, words, missing, children: await enrich(c.children) };
   }));
   return { meta: nb.meta, toc: { chapters: await enrich(nb.toc.chapters) }, references: nb.references };
 }

@@ -6,3 +6,5 @@ node_modules/
 notebooks/*
 !notebooks/Temporal/
 .dummy/
+# The packaged desktop app (npm run app:build)
+dist/

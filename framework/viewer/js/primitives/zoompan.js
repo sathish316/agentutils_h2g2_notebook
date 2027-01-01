@@ -1,4 +1,5 @@
-import { h, icon } from '../util.js';
+import { h } from '../util.js';
+import { isMac } from '../desktop.js';
 
 /**
  * Zoom/pan viewer. `content` is an <svg> or <img>. Ctrl/⌘+wheel or pinch zooms, drag pans, double-click fits.
@@ -6,8 +7,8 @@ import { h, icon } from '../util.js';
  */
 export function mountZoomPan(figure, content, { height } = {}) {
   const canvas = h('div', { class: 'zp-canvas' }, content);
-  const zoomLabel = h('span', { class: 'zp-zoom fbtn' }, '100%');
-  const view = h('div', { class: 'zp-view' }, canvas, h('span', { class: 'zp-hint' }, 'drag · ⌘/ctrl+scroll to zoom · dbl-click to fit'));
+  const zoomLabel = h('button', { type: 'button', class: 'zp-zoom fbtn', 'aria-label': 'Reset zoom to 100%', 'data-tip': 'Actual size' }, '100%');
+  const view = h('div', { class: 'zp-view' }, canvas, h('span', { class: 'zp-hint' }, `drag to pan · ${isMac ? '⌘' : 'ctrl'}+scroll to zoom · double-click to fit`));
   figure.body.append(view);
 
   let s = 1, x = 0, y = 0, natW = 0, natH = 0;
@@ -90,8 +91,8 @@ export function mountZoomPan(figure, content, { height } = {}) {
   figure.actions.append(zoomLabel);
   zoomLabel.addEventListener('click', () => { const [cx, cy] = center(); zoomAt(1 / s, cx, cy); });
   figure.addAction('plus', 'Zoom in', () => zoomAt(1.25, ...center()));
-  figure.addAction('fit', 'Fit', fit);
-  figure.addAction('expand', 'Fullscreen', () => figure.toggleFullscreen());
+  figure.addAction('fit', 'Fit to frame', fit);
+  figure.addExpand();
   figure.onFullscreen(() => fit());
 
   // Height follows the diagram's aspect ratio at the current width (unless fixed via height=).

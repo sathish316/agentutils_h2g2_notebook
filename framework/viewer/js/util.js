@@ -4,7 +4,13 @@ export function h(tag, attrs = {}, ...children) {
   for (const [k, v] of Object.entries(attrs || {})) {
     if (v == null || v === false) continue;
     if (k === 'class') el.className = v;
-    else if (k === 'style' && typeof v === 'object') Object.assign(el.style, v);
+    else if (k === 'style' && typeof v === 'object') {
+      // Custom properties ('--c1') need setProperty; plain assignment silently drops them.
+      for (const [prop, val] of Object.entries(v)) {
+        if (val == null) continue;
+        if (prop.startsWith('--')) el.style.setProperty(prop, val); else el.style[prop] = val;
+      }
+    }
     else if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2), v);
     else if (k === 'html') el.innerHTML = v;
     else el.setAttribute(k, v === true ? '' : v);
@@ -43,39 +49,116 @@ const ICONS = {
   close: '<path d="M6 6l12 12M18 6L6 18"/>',
   folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
   'folder-plus': '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 10v6M9 13h6"/>',
+  'folder-open': '<path d="M3 18V7a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v1"/><path d="M3.2 18.2l2-6.2a1.5 1.5 0 0 1 1.4-1h13.8a1 1 0 0 1 1 1.3l-1.9 5.7a1.5 1.5 0 0 1-1.4 1H4a.8.8 0 0 1-.8-.8z"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',
+  more: '<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  'check-circle': '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16 9.5"/>',
+  'x-circle': '<circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>',
+  'chevron-down': '<path d="M6 9l6 6 6-6"/>',
+  'chevron-up': '<path d="M6 15l6-6 6 6"/>',
+  'chevron-right': '<path d="M9 18l6-6-6-6"/>',
+  'arrow-up': '<path d="M12 19V5M6 11l6-6 6 6"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.5"/>',
+  warning: '<path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.2v.3"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  keyboard: '<rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6.5 10h.01M10 10h.01M13.5 10h.01M17 10h.01M7 14h10"/>',
+  command: '<path d="M9 9V6.5A2.5 2.5 0 1 0 6.5 9H9zm0 0h6m-6 0v6m6-6V6.5A2.5 2.5 0 1 1 17.5 9H15zm0 0v6m0 0H9m6 0v2.5a2.5 2.5 0 1 0 2.5-2.5H15zm-6 0v2.5A2.5 2.5 0 1 1 6.5 15H9z"/>',
+  sliders: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
+  'text-size': '<path d="M3 18l4.5-11h1L13 18M4.6 14.5h6.8M15 18l3-7h.6l3 7M16 15.8h4.6"/>',
+  eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  sidebar: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/>',
+  'panel-right': '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/>',
+  window: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/>',
+  monitor: '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>',
+  trash: '<path d="M4 7h16M9 7V4.5h6V7M6.5 7l.8 12.5h9.4L17.5 7M10 11v5M14 11v5"/>',
+  tag: '<path d="M3.5 12.5V4.5h8l9 9-8 8z"/><circle cx="8" cy="9" r="1.3"/>',
+  sort: '<path d="M7 4v16M3.5 16.5L7 20l3.5-3.5M17 20V4M13.5 7.5L17 4l3.5 3.5"/>',
+  list: '<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
+  grid: '<rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1"/>',
+  bell: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0"/>',
+  file: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/>',
+  'file-text': '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',
+  terminal: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12.5 15h4"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"/>',
+  link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  send: '<path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/>',
+  message: '<path d="M4 5h16v11H9l-5 4z"/>',
+  star: '<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 17l-5.2 2.7 1-5.9L3.5 9.7l5.9-.8z"/>',
+  home: '<path d="M4 11l8-7 8 7v8.5a1 1 0 0 1-1 1h-4.5V14h-5v6.5H5a1 1 0 0 1-1-1z"/>',
 };
+/** Add icons from another module (name -> SVG inner markup for a 24×24 stroke icon). Existing names are kept. */
+export function registerIcons(map) {
+  for (const [name, svg] of Object.entries(map)) ICONS[name] ??= svg;
+}
 export function icon(name, size = 18) {
   return `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ''}</svg>`;
 }
 
-export function toast(message, { action, onAction, timeout = 5000 } = {}) {
+/** kind: 'error' tints the toast; everything else is the neutral default. */
+export function toast(message, { action, onAction, timeout = 5000, kind = '' } = {}) {
   let box = $('.toasts');
-  if (!box) document.body.append((box = h('div', { class: 'toasts' })));
-  const t = h('div', { class: 'toast' }, h('span', {}, message));
+  if (!box) document.body.append((box = h('div', { class: 'toasts', role: 'status', 'aria-live': 'polite' })));
+  const t = h('div', { class: `toast${kind ? ` ${kind}` : ''}` }, h('span', {}, message));
   if (action) t.append(h('button', { onclick: () => { onAction?.(); t.remove(); } }, action));
   box.append(t);
   if (timeout) setTimeout(() => t.remove(), timeout);
   return t;
 }
 
-// Theme + paper preferences (shared by all pages).
-export const prefs = {
-  get theme() { return localStorage.getItem('h2g2:theme') || 'auto'; },
-  set theme(v) { localStorage.setItem('h2g2:theme', v); applyTheme(); },
-  get paper() { return localStorage.getItem('h2g2:paper') || 'dotted'; },
-  set paper(v) { localStorage.setItem('h2g2:paper', v); },
+// Appearance preferences, shared by all pages and kept in localStorage. Only what differs between readers is one:
+// how a page or a diagram looks is the framework's (or the author's) call. Setting one applies it and tells every
+// listener (and every other open window, through the storage event). js/boot.js applies theme and text size before paint.
+export const PREF_OPTIONS = {
+  theme: ['auto', 'light', 'dark'],
+  textSize: ['s', 'm', 'l', 'xl'],
 };
+const PREF_DEFAULTS = { theme: 'auto', textSize: 'm' };
+const prefKey = (name) => `h2g2:${name}`;
+function readPref(name) {
+  const v = localStorage.getItem(prefKey(name));
+  return PREF_OPTIONS[name].includes(v) ? v : PREF_DEFAULTS[name];
+}
+function writePref(name, value) {
+  if (!PREF_OPTIONS[name].includes(value) || readPref(name) === value) return;
+  localStorage.setItem(prefKey(name), value);
+  applyPrefs();
+  window.dispatchEvent(new CustomEvent('h2g2:prefs', { detail: { name, value } }));
+}
+export const prefs = {
+  get theme() { return readPref('theme'); },
+  set theme(v) { writePref('theme', v); },
+  get textSize() { return readPref('textSize'); },
+  set textSize(v) { writePref('textSize', v); },
+};
+/** Run fn({ name, value }) when a preference changes, in this window or another one. Returns an unsubscribe function. */
+export function onPrefsChange(fn) {
+  const handler = (e) => fn(e.detail);
+  window.addEventListener('h2g2:prefs', handler);
+  return () => window.removeEventListener('h2g2:prefs', handler);
+}
 export function isDark() {
   const t = prefs.theme;
   return t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
 }
-export function applyTheme() {
-  document.documentElement.dataset.theme = isDark() ? 'dark' : 'light';
+/** Put theme and text size on <html> (CSS reads data-theme and data-text) and keep the desktop window's native theme in step. */
+export function applyPrefs() {
+  const root = document.documentElement;
+  root.dataset.theme = isDark() ? 'dark' : 'light';
+  if (prefs.textSize === 'm') delete root.dataset.text; else root.dataset.text = prefs.textSize;
+  window.h2g2Desktop?.setTheme(prefs.theme);
 }
-applyTheme();
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
+export const applyTheme = applyPrefs;
+applyPrefs();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyPrefs);
+window.addEventListener('storage', (e) => {
+  const name = Object.keys(PREF_OPTIONS).find((n) => prefKey(n) === e.key);
+  if (!name) return;
+  applyPrefs();
+  window.dispatchEvent(new CustomEvent('h2g2:prefs', { detail: { name, value: readPref(name) } }));
+});
 
-// Stable pleasant colour pair from a string (covers, tabs).
+// Stable pleasant colour pair from a string: a notebook's cover in the library and its accent in the reader.
 const PALETTE = [
   ['#f28b66', '#e0566a'], ['#6aa8f7', '#4f6bed'], ['#7bd3a8', '#2f9e8b'], ['#f6c56b', '#e89a3c'],
   ['#b39ddb', '#7e57c2'], ['#f48fb1', '#d81b60'], ['#80cbc4', '#00897b'], ['#90a4ae', '#546e7a'],
@@ -86,7 +169,6 @@ export function colorsFor(str) {
   for (const ch of String(str)) hsh = (hsh * 31 + ch.charCodeAt(0)) >>> 0;
   return PALETTE[hsh % PALETTE.length];
 }
-export const TAB_COLORS = ['#ffd27a', '#9fd8ff', '#b7e4a5', '#ffb4b4', '#d9c2ff', '#ffc999', '#a6e3dc', '#f7b2e0'];
 
 export function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

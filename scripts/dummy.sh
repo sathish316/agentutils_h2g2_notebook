@@ -31,4 +31,6 @@ export H2G2_CMUX="$ROOT/dummy-data/cmux/fake-cmux.mjs" FAKE_CMUX_BASE="http://12
 export H2G2_NOTEBOOKS_DIR="$D/notebooks" H2G2_DIR="$D/h2g2" PORT="${PORT:-14242}"
 # Its own Launchpad card, "H2G2 (dummy)", whose Start runs this script again.
 export LAUNCHPAD_ID_SUFFIX=-dummy LAUNCHPAD_NAME_SUFFIX=" (dummy)" LAUNCHPAD_START=scripts/dummy.sh
+# npm run app:dummy: the same data in the desktop app (its own window state, so it can run next to the real one).
+if [ -n "${H2G2_DESKTOP:-}" ]; then H2G2_PROFILE=dummy exec "$ROOT/node_modules/.bin/electron" "$ROOT"; fi
 exec node "$ROOT/framework/server/index.mjs"

@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- H2G2 app icon: volume 42 of a gilt-tooled encyclopaedia, adrift in space, with a hitchhiker's thumb for a crest
+       and the two words every edition carries in large, friendly letters. Render it with `npm run app:icon`. -->
+  <defs>
+    <clipPath id="tile"><rect x="100" y="100" width="824" height="824" rx="186"/></clipPath>
+    <linearGradient id="space" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2b2f77"/>
+      <stop offset=".55" stop-color="#171a4a"/>
+      <stop offset="1" stop-color="#0b0d2a"/>
+    </linearGradient>
+    <radialGradient id="nebula" cx=".22" cy=".16" r=".75">
+      <stop offset="0" stop-color="#7c6cff" stop-opacity=".55"/>
+      <stop offset=".45" stop-color="#4f6bed" stop-opacity=".16"/>
+      <stop offset="1" stop-color="#4f6bed" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="dusk" cx=".9" cy=".95" r=".6">
+      <stop offset="0" stop-color="#1fb6a6" stop-opacity=".32"/>
+      <stop offset="1" stop-color="#1fb6a6" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="planet" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffc98a"/>
+      <stop offset="1" stop-color="#e0623c"/>
+    </linearGradient>
+    <linearGradient id="leather" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#a32c41"/>
+      <stop offset=".6" stop-color="#7d1c30"/>
+      <stop offset="1" stop-color="#5a1222"/>
+    </linearGradient>
+    <linearGradient id="spine" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#3d0b17"/>
+      <stop offset=".55" stop-color="#6a1728"/>
+      <stop offset="1" stop-color="#4a0e1b"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe9a6"/>
+      <stop offset=".5" stop-color="#f0bf52"/>
+      <stop offset="1" stop-color="#c98a22"/>
+    </linearGradient>
+    <linearGradient id="pages" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fbf4e2"/>
+      <stop offset="1" stop-color="#dccfae"/>
+    </linearGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".22"/>
+      <stop offset=".4" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="lift" x="-30%" y="-30%" width="160%" height="170%">
+      <feDropShadow dx="0" dy="26" stdDeviation="26" flood-color="#05061a" flood-opacity=".6"/>
+    </filter>
+    <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+    <path id="spark" d="M0-22 5-5 22 0 5 5 0 22-5 5-22 0-5-5z"/>
+  </defs>
+
+  <!-- the tile: deep space -->
+  <g clip-path="url(#tile)">
+    <rect x="100" y="100" width="824" height="824" fill="url(#space)"/>
+    <rect x="100" y="100" width="824" height="824" fill="url(#nebula)"/>
+    <rect x="100" y="100" width="824" height="824" fill="url(#dusk)"/>
+    <g fill="#fff">
+      <circle cx="196" cy="318" r="5" opacity=".9"/><circle cx="252" cy="196" r="3.5" opacity=".7"/>
+      <circle cx="158" cy="560" r="3.5" opacity=".6"/><circle cx="214" cy="742" r="5" opacity=".75"/>
+      <circle cx="322" cy="858" r="3.5" opacity=".6"/><circle cx="560" cy="160" r="4" opacity=".8"/>
+      <circle cx="676" cy="868" r="4.5" opacity=".7"/><circle cx="860" cy="610" r="4" opacity=".75"/>
+      <circle cx="838" cy="780" r="3" opacity=".6"/><circle cx="420" cy="150" r="2.8" opacity=".55"/>
+      <circle cx="876" cy="470" r="2.8" opacity=".55"/><circle cx="148" cy="430" r="2.6" opacity=".5"/>
+      <use href="#spark" transform="translate(250 470) scale(.9)" opacity=".9"/>
+      <use href="#spark" transform="translate(800 846) scale(.7)" opacity=".75"/>
+    </g>
+    <!-- a ringed planet rising behind the book -->
+    <g transform="translate(772 292) rotate(-24)">
+      <ellipse rx="176" ry="42" fill="none" stroke="#ffe3b5" stroke-opacity=".5" stroke-width="13"/>
+      <circle r="104" fill="url(#planet)"/>
+      <ellipse cx="-24" cy="-34" rx="58" ry="26" fill="#fff" opacity=".16"/>
+      <path d="M-175 6A176 42 0 0 0 175 6" fill="none" stroke="#ffe9c4" stroke-width="13" stroke-linecap="round"/>
+    </g>
+  </g>
+
+  <!-- the book, a touch askew -->
+  <g transform="rotate(-8 512 528)" filter="url(#lift)">
+    <!-- back board and the page block showing at the fore-edge and the foot -->
+    <rect x="316" y="252" width="432" height="566" rx="24" fill="#4a0e1b"/>
+    <rect x="304" y="246" width="430" height="560" rx="16" fill="url(#pages)"/>
+    <g stroke="#b9a983" stroke-width="2" stroke-opacity=".7">
+      <path d="M722 262v532M727 264v528M716 260v536"/>
+      <path d="M326 794h392M324 799h396"/>
+    </g>
+    <!-- a ribbon marker hanging from the foot -->
+    <path d="M586 796h34v74l-17-15-17 15z" fill="#2fc4b2"/>
+    <path d="M586 796h34v12h-34z" fill="#0b0d2a" opacity=".28"/>
+    <!-- front board -->
+    <rect x="288" y="232" width="430" height="560" rx="24" fill="url(#leather)"/>
+    <!-- spine with raised bands -->
+    <path d="M312 232h58v560h-58a24 24 0 0 1-24-24V256a24 24 0 0 1 24-24z" fill="url(#spine)"/>
+    <path d="M370 232v560" stroke="#2c0710" stroke-opacity=".55" stroke-width="4"/>
+    <g fill="url(#gold)">
+      <rect x="288" y="296" width="82" height="9" rx="2"/><rect x="288" y="314" width="82" height="4" rx="2"/>
+      <rect x="288" y="706" width="82" height="4" rx="2"/><rect x="288" y="719" width="82" height="9" rx="2"/>
+      <rect x="288" y="446" width="82" height="4" rx="2"/><rect x="288" y="574" width="82" height="4" rx="2"/>
+      <use href="#spark" transform="translate(329 380) scale(.62)"/>
+      <use href="#spark" transform="translate(329 642) scale(.62)"/>
+    </g>
+    <text x="329" y="530" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="50" fill="url(#gold)">42</text>
+
+    <!-- tooled border on the front board -->
+    <rect x="392" y="256" width="304" height="512" rx="14" fill="none" stroke="url(#gold)" stroke-width="5"/>
+    <rect x="404" y="268" width="280" height="488" rx="8" fill="none" stroke="url(#gold)" stroke-opacity=".45" stroke-width="2"/>
+
+    <!-- the crest: a hitchhiker's thumb inside an orbit -->
+    <g transform="translate(544 408)">
+      <circle r="98" fill="#4a0e1b" opacity=".55"/>
+      <circle r="98" fill="none" stroke="url(#gold)" stroke-width="7"/>
+      <!-- the near half of an orbit, passing behind the hand, with a small moon on it -->
+      <g transform="rotate(-24)">
+        <path d="M-128 0A128 32 0 0 0 128 0" fill="none" stroke="url(#gold)" stroke-width="5.5" stroke-linecap="round"/>
+        <circle cx="128" r="11" fill="url(#gold)"/>
+      </g>
+      <g transform="translate(4 10) rotate(-8)" fill="url(#gold)" stroke="#4a0e1b" stroke-width="5" paint-order="stroke">
+        <rect x="-64" y="-4" width="26" height="62" rx="7"/>
+        <rect x="-12" y="-80" width="40" height="100" rx="20" transform="rotate(12 8 -10)"/>
+        <rect x="-28" y="-6" width="90" height="66" rx="17"/>
+        <g stroke="#6a1728" stroke-width="4.5" stroke-linecap="round" fill="none">
+          <path d="M26 10h34M24 27h38M26 44h34"/>
+        </g>
+      </g>
+    </g>
+
+    <!-- in large, friendly letters -->
+    <g text-anchor="middle" font-family="'Arial Rounded MT Bold', 'Nunito', 'Varela Round', 'Helvetica Neue', sans-serif" font-weight="700" fill="#ffd96a">
+      <text x="544" y="628" font-size="74" letter-spacing="1">DON’T</text>
+      <text x="544" y="708" font-size="74" letter-spacing="1">PANIC</text>
+    </g>
+
+    <!-- light across the board -->
+    <rect x="288" y="232" width="430" height="560" rx="24" fill="url(#sheen)"/>
+  </g>
+
+  <!-- a soft highlight along the tile's top edge -->
+  <g clip-path="url(#tile)">
+    <rect x="100" y="100" width="824" height="6" fill="#fff" opacity=".18" filter="url(#soft)"/>
+  </g>
+</svg>

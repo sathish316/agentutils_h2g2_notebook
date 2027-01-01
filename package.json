@@ -4,6 +4,7 @@
   "private": true,
   "description": "Hitchhiker's Guide to the Galaxy: dynamic, agent-built learning notebooks",
   "type": "module",
+  "main": "desktop/main.mjs",
   "engines": {
     "node": ">=24.2"
   },
@@ -16,12 +17,25 @@
     "dev": "node --watch-path=framework/server --watch-path=framework/lib framework/server/index.mjs",
     "h2g2": "node framework/cli.mjs",
     "test": "node --test \"framework/test/**/*.test.mjs\"",
-    "dummy": "scripts/dummy.sh"
+    "dummy": "scripts/dummy.sh",
+    "app": "electron .",
+    "app:dummy": "H2G2_DESKTOP=1 scripts/dummy.sh",
+    "app:icon": "electron desktop/make-icon.mjs",
+    "app:build": "node desktop/build.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/caveat": "^6.0.3",
+    "@fontsource-variable/fraunces": "^6.0.4",
+    "@fontsource-variable/inter": "^6.0.3",
+    "@fontsource-variable/jetbrains-mono": "^6.0.3",
+    "@fontsource-variable/source-serif-4": "^6.0.3",
     "dompurify": "^3.4.16",
     "marked": "^18.1.0",
     "mermaid": "^12.1.0",
     "sql.js": "^1.14.2"
+  },
+  "devDependencies": {
+    "@electron/packager": "^20.3.1",
+    "electron": "^45.8.3"
   }
 }
